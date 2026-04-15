@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modia — Legacy Validate-on-Click (All Errors)</title>
+
+  <!-- ✅ jQuery 3.5.1 CDN (ОБЯЗАТЕЛЬНО) -->
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+  <!-- ✅ Bootstrap 4.6.2 CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+  <!-- Стили для примера -->
+  <style>
+    body {
+      background-color: #f5f6fa;
+      padding: 20px;
+    }
+
+    .card {
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+      background-color: #fff;
+      border-bottom: 1px solid #e9ecef;
+      font-weight: 600;
+    }
+
+    .form-label {
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-label abbr[title="required"] {
+      color: #dc3545;
+      text-decoration: none;
+    }
+
+    .text-danger {
+      color: #dc3545 !important;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+      display: block;
+    }
+
+    .is-invalid {
+      border-color: #dc3545 !important;
+      background-color: #ffe6e6 !important;
+    }
+
+    .error-template {
+      display: none;
+    }
+
+    .console-log {
+      max-height: 200px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.85rem;
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      padding: 10px;
+    }
+
+    .btn {
+      margin-right: 5px;
+    }
+
+    .expected-result {
+      background-color: #d4edda;
+      border: 1px solid #c3e6cb;
+      border-radius: 4px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .expected-result h4 {
+      margin-top: 0;
+      color: #155724;
+    }
+
+    .validation-status {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+    }
+
+    .validation-status.pending {
+      background-color: #e2e3e5;
+      color: #383d41;
+    }
+
+    .validation-status.success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .validation-status.error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container mt-5">
+    <h1>🧪 Legacy Validate-on-Click (All Errors)</h1>
+    <p class="text-muted">Пример воспроизведения валидации из продакшена — показывает ВСЕ ошибки одновременно</p>
+
+    <!-- Ожидаемые результаты -->
+    <div class="expected-result">
+      <h4>✅ Ожидаемый результат:</h4>
+      <ul>
+        <li>Клик на "Сохранить" → валидация всех <code>[required]</code> полей</li>
+        <li>Пустое required поле → красный текст "не может быть пустым"</li>
+        <li>Пустое required поле → розовый фон input (<code>.is-invalid</code>)</li>
+        <li><strong>Показываются ВСЕ ошибки одновременно</strong> (не только первая)</li>
+        <li>Скрытые/отключённые поля пропускаются</li>
+        <li>Поддержка <code>data-input-field</code> для внешних источников</li>
+        <li>Нативная валидация браузера НЕ показывается (кнопка <code>type="button"</code>)</li>
+      </ul>
+    </div>
+
+    <!-- Форма с валидацией -->
+    <div class="card">
+      <h6 class="card-header">Общие сведения</h6>
+      <div class="card-body">
+        <form id="regulated_query_form">
+
+          <!-- Наименование -->
+          <div class="form-group">
+            <label class="form-label" for="regulated_query_versions_attributes_0_name">
+              <abbr title="required">*</abbr> Наименование
+            </label>
+            <input type="text" class="form-control string required" id="regulated_query_versions_attributes_0_name"
+              name="regulated_query[versions_attributes][0][name]" required placeholder="Введите полное наименование"
+              value="">
+            <!-- Ошибка будет добавлена сюда -->
+          </div>
+
+          <!-- Дата начала действия -->
+          <div class="form-group">
+            <label class="form-label" for="regulated_query_versions_attributes_0_published_at">
+              <abbr title="required">*</abbr> Дата начала действия РЗ
+            </label>
+            <input type="text" class="form-control string required datepicker-base published-at-field"
+              id="regulated_query_versions_attributes_0_published_at"
+              name="regulated_query[versions_attributes][0][published_at]" required placeholder="ДД.ММ.ГГГГ" value="">
+            <!-- Ошибка будет добавлена сюда -->
+          </div>
+
+          <!-- Дата окончания действия (не required) -->
+          <div class="form-group">
+            <label class="form-label" for="regulated_query_versions_attributes_0_published_till">
+              Дата окончания действия РЗ
+            </label>
+            <input type="text" class="form-control string optional datepicker-base validatable-published-till-field"
+              id="regulated_query_versions_attributes_0_published_till"
+              name="regulated_query[versions_attributes][0][published_till]"
+              placeholder="Укажите дату окончания действия версии" value="">
+          </div>
+
+          <!-- Описание -->
+          <div class="form-group">
+            <label class="form-label" for="regulated_query_versions_attributes_0_description">
+              <abbr title="required">*</abbr> Описание
+            </label>
+            <textarea class="form-control text required" id="regulated_query_versions_attributes_0_description"
+              name="regulated_query[versions_attributes][0][description]" rows="5" required
+              placeholder="Введите описание запроса"></textarea>
+            <!-- Ошибка будет добавлена сюда -->
+          </div>
+
+          <!-- Документ основания (не required) -->
+          <div class="form-group">
+            <label class="form-label" for="regulated_query_versions_attributes_0_legal_act_files_attributes_0_file">
+              Документ основания
+            </label>
+            <p class="text-muted small">Необязательное поле</p>
+            <div>
+              <label class="btn btn-link pl-0">
+                Выбрать файл
+                <input class="user-edit-fileinput file optional new-file-input logo-file-input" type="file"
+                  name="regulated_query[versions_attributes][0][legal_act_files_attributes][0][file]"
+                  id="regulated_query_versions_attributes_0_legal_act_files_attributes_0_file">
+              </label>
+            </div>
+          </div>
+
+          <!-- Ограничение на исполнение -->
+          <div class="form-group">
+            <label class="form-label" for="execution_restriction_nsi_select">
+              <abbr title="required">*</abbr> Ограничение на исполнение запроса
+            </label>
+            <select class="form-control select required" id="execution_restriction_nsi_select"
+              name="regulated_query[versions_attributes][0][execution_restriction_id]" required>
+              <option value="">Не выбрано</option>
+              <option value="8155">Динамическое исполнение</option>
+              <option value="8156">Параллельное исполнение</option>
+              <option value="8157">Фиксированная последовательность</option>
+            </select>
+            <!-- Ошибка будет добавлена сюда -->
+          </div>
+
+          <!-- SQL запрос (contenteditable) -->
+          <div class="form-group">
+            <label class="form-label">
+              <abbr title="required">*</abbr> Итоговый SQL запрос
+            </label>
+            <div class="code-edit-box" id="sql_editor" contenteditable="true" required
+              style="border: 1px solid #ced4da; border-radius: 4px; padding: 10px; min-height: 100px; background: #fff;">
+              <code class="language-sql">SELECT * FROM table</code>
+            </div>
+            <!-- Ошибка будет добавлена сюда -->
+          </div>
+
+          <!-- Чекбокс "В архиве" (не required) -->
+          <div class="form-group">
+            <div class="custom-control custom-checkbox">
+              <input type="checkbox" class="custom-control-input boolean optional" id="regulated_query_archived"
+                name="regulated_query[archived]" value="1">
+              <label class="custom-control-label text-red" for="regulated_query_archived">
+                В архиве
+              </label>
+            </div>
+          </div>
+
+          <!-- Кнопки -->
+          <div class="mt-4">
+            <!-- ✅ type="button" — предотвращает нативную валидацию браузера -->
+            <button type="submit" class="btn btn-primary validate-on-click">Сохранить</button>
+            <button type="button" class="btn btn-outline-primary" onclick="history.back()">Отмена</button>
+            <button type="button" class="btn btn-secondary" id="btn-clear">Очистить ошибки</button>
+            <button type="button" class="btn btn-info" id="btn-fill">Заполнить все поля</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Шаблоны ошибок (невидимые) -->
+    <div class="error-template d-none" id="error_span">
+      <span class="text-danger">не может быть пустым</span>
+    </div>
+
+    <!-- Консоль лог -->
+    <div class="card mt-4">
+      <h6 class="card-header">📋 Консоль лог</h6>
+      <div class="card-body">
+        <div id="console-log" class="console-log">
+          <small class="text-muted">Логи появятся здесь...</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Статус валидации -->
+    <div class="card mt-4">
+      <h6 class="card-header">📊 Статус валидации</h6>
+      <div class="card-body">
+        <div id="validation-status" class="validation-status pending">
+          <span>⏳ Ожидание</span>
+        </div>
+        <div id="error-summary" class="mt-2"></div>
+      </div>
+    </div>
+
+    <!-- Инструкция -->
+    <div class="card mt-4">
+      <h6 class="card-header">📖 Инструкция</h6>
+      <div class="card-body">
+        <ol>
+          <li>Очистите все поля (или нажмите "Очистить ошибки")</li>
+          <li>Нажмите "Сохранить"</li>
+          <li><strong>Все пустые required поля будут подсвечены одновременно</strong></li>
+          <li>Заполните поля и нажмите "Сохранить" снова</li>
+          <li>Проверьте консоль лог для отладки</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // Утилиты логирования
+    // ============================================
+    function log(message, type = 'info') {
+      const $log = $('#console-log');
+      const timestamp = new Date().toLocaleTimeString('ru-RU');
+      const color = type === 'error' ? 'text-danger' : type === 'success' ? 'text-success' : 'text-muted';
+      $log.append(`<div class="${color}"><small>[${timestamp}] ${message}</small></div>`);
+      $log.scrollTop($log[0].scrollHeight);
+      console.log(`[Validate-on-Click] ${message}`);
+    }
+
+    function updateStatus(isValid, message, errorCount = 0) {
+      const $status = $('#validation-status');
+      const $summary = $('#error-summary');
+
+      if (isValid === null) {
+        $status.removeClass('success error').addClass('pending').html('<span>⏳ Ожидание</span>');
+        $summary.html('');
+      } else if (isValid) {
+        $status.removeClass('pending error').addClass('success').html('<span>✅ Валидно</span> ' + message);
+        $summary.html('');
+      } else {
+        $status.removeClass('pending success').addClass('error').html('<span>❌ Ошибка</span> ' + message);
+        $summary.html(`<strong>Найдено ошибок: ${errorCount}</strong>`);
+      }
+    }
+
+    // ============================================
+    // Функции из legacy-кода
+    // ============================================
+
+    /**
+     * Находит ближайший контейнер валидации
+     */
+    function closestValidationContainer(event) {
+      const $target = $(event.target);
+      const $form = $target.closest('form');
+      if ($form.length > 0) {
+        return $form;
+      }
+      return $target.closest('[data-component="validation"]') || $('body');
+    }
+
+    /**
+     * Очищает все ошибки в контексте
+     */
+    function clearErrorsContext(event) {
+      const form_object = closestValidationContainer(event);
+      form_object.find('.text-danger').remove();
+      form_object.find('.is-invalid').removeClass('is-invalid');
+      log('🧹 Ошибки очищены');
+    }
+
+    /**
+     * Получает значение поля (поддержка contenteditable)
+     */
+    function getFieldValue($field) {
+      if ($field.is('[contenteditable]')) {
+        return $field.text().trim();
+      }
+      return $field.val();
+    }
+
+    // ============================================
+    // Основная валидация (ИСПРАВЛЕННАЯ — все ошибки)
+    // ============================================
+    $(document).ready(function () {
+      log('✅ Document ready');
+      log('📋 Обработчик .validate-on-click зарегистрирован');
+      log('⚙️ Режим: показывать ВСЕ ошибки (не только первую)');
+      updateStatus(null);
+
+      $('body').on('click', '.validate-on-click', function (event) {
+        log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        log('🖱️ Клик на .validate-on-click');
+
+        const form_object = closestValidationContainer(event);
+        log('📦 Контейнер валидации:', form_object[0].tagName);
+
+        clearErrorsContext(event);
+
+        let firstErrorField = null;
+        let errorCount = 0;
+        const errorFields = [];
+
+        // ✅ Проверяем ВСЕ поля (без break — это ключевое исправление!)
+        for (var i = 0, len = form_object.find('[required]').length; i < len; i++) {
+          let required_field = $(form_object.find('[required]')[i]);
+          let value_field, has_error;
+
+          log(`🔍 Проверка поля [${i + 1}/${len}]:`, required_field.attr('id') || required_field.attr('name'));
+
+          // Пропускаем скрытые и отключённые поля
+          if ($(required_field).is(":hidden") || $(required_field).is(":disabled")) {
+            log('⊘ Пропущено (скрытое или отключённое)');
+            continue;
+          }
+
+          // Находим form-group
+          let form_group = required_field.closest('.form-group');
+          if (form_group.length == 0) {
+            form_group = required_field.find('.form-group');
+          }
+
+          // Очищаем предыдущие ошибки в этой группе
+          form_group.children('.text-danger').remove();
+
+          // Определяем источник значения (поддержка data-input-field)
+          if ($(required_field.data('input-field')).length > 0) {
+            value_field = $(required_field.data('input-field'));
+            log('📍 Источник значения: data-input-field →', value_field.attr('id'));
+          } else {
+            value_field = required_field;
+          }
+
+          // Проверка значения
+          if (value_field.length > 1) {
+            // Массив полей (например, name='tags[]')
+            has_error = $.inArray(true, $.map(value_field, function (val, key) {
+              return $(val).val() != '';
+            })) === -1;
+            log('📊 Массив полей, has_error:', has_error);
+          } else {
+            // Одиночное поле
+            const fieldValue = getFieldValue($(value_field));
+            has_error = (fieldValue === '' || fieldValue === null);
+            log('📊 Одиночное поле, значение:', fieldValue, ', has_error:', has_error);
+          }
+
+          // Если ошибка — показываем, но НЕ останавливаем цикл
+          if (has_error) {
+            log('❌ ОШИБКА: поле не заполнено');
+
+            // Добавляем класс ошибки
+            value_field.addClass('is-invalid');
+
+            // Добавляем текст ошибки из шаблона
+            form_group.append($('#error_span').html());
+
+            // Запоминаем первое ошибочное поле (для фокуса)
+            if (!firstErrorField) {
+              firstErrorField = required_field;
+            }
+
+            errorCount++;
+            errorFields.push(required_field.attr('id') || required_field.attr('name'));
+
+            // ⚠️ ИСПРАВЛЕНИЕ: НЕТ break — продолжаем проверку остальных полей!
+            log('⏭️ Продолжаем проверку следующих полей...');
+          } else {
+            log('✅ Поле валидно');
+          }
+        }
+
+        // ✅ preventDefault() вызываем ПОСЛЕ проверки всех полей
+        if (errorCount > 0) {
+          log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+          log(`❌ Валидация НЕ пройдена. Ошибок: ${errorCount}`);
+          log(`📋 Ошибочные поля: ${errorFields.join(', ')}`);
+
+          event.preventDefault();
+          event.stopImmediatePropagation();
+
+          // Фокус на первое ошибочное поле
+          if (firstErrorField) {
+            firstErrorField.focus();
+            log('🎯 Фокус установлен на:', firstErrorField.attr('id'));
+          }
+
+          updateStatus(false, `Найдено ${errorCount} ошибок`, errorCount);
+        } else {
+          log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+          log(`✅ Валидация пройдена. Все поля заполнены.`);
+          updateStatus(true, 'Форма готова к отправке');
+
+          // Здесь можно отправить форму
+          // form_object.submit();
+        }
+      });
+
+      // Кнопка очистки ошибок
+      $('#btn-clear').on('click', function () {
+        log('🧹 Очистка ошибок по кнопке');
+        $('.text-danger').remove();
+        $('.is-invalid').removeClass('is-invalid');
+        updateStatus(null);
+      });
+
+      // Кнопка заполнения всех полей (для теста)
+      $('#btn-fill').on('click', function () {
+        log('📝 Заполнение всех полей тестовыми данными');
+
+        $('#regulated_query_versions_attributes_0_name').val('Тестовый запрос №' + Date.now());
+        $('#regulated_query_versions_attributes_0_published_at').val('19.02.2026');
+        $('#regulated_query_versions_attributes_0_description').val('Описание для тестирования валидации');
+        $('#execution_restriction_nsi_select').val('8155');
+        $('#sql_editor').text('SELECT * FROM test_table WHERE id = 1');
+
+        $('.text-danger').remove();
+        $('.is-invalid').removeClass('is-invalid');
+        updateStatus(null);
+
+        log('✅ Все поля заполнены. Нажмите "Сохранить" для проверки.');
+      });
+
+      // Подсветка статуса при вводе
+      $('form').on('input', 'input, textarea, select, [contenteditable]', function () {
+        const $field = $(this);
+        if ($field.val() && $field.val().trim() !== '') {
+          $field.removeClass('is-invalid');
+          $field.closest('.form-group').children('.text-danger').remove();
+        }
+      });
+
+      // Инициализация
+      log('🚀 Пример готов к работе. Нажмите "Сохранить" для валидации.');
+    });
+  </script>
+</body>
+
+</html>

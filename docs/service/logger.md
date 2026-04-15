@@ -1,0 +1,148 @@
+# Logger Service — Единый сервис логирования
+
+**Версия:** 1.2.0  
+**Файл:** `modia/services/logger.js`  
+**Тип:** Singleton сервис
+
+## 📖 Обзор
+
+`Logger` — централизованный сервис для логирования событий фреймворка Modia. Позволяет включать/выключать логирование через GET-параметры, data-атрибуты или ENV-переменные.
+
+## 🔌 Подключение
+
+Logger импортируется автоматически при подключении `modia/index.js`:
+
+```html
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script type="module" src="/modia/index.js"></script>
+```
+
+## 📦 API
+
+### Через глобальный объект `Modia`
+
+| Метод | Описание |
+|-------|----------|
+| `Modia.log(message, level, context)` | Основное API логирования |
+| `Modia.info(message, context)` | Лог уровня info |
+| `Modia.warn(message, context)` | Лог уровня warn |
+| `Modia.error(message, context)` | Лог уровня error |
+| `Modia.success(message, context)` | Лог уровня success |
+
+### Прямой импорт (для внутренних модулей)
+
+```javascript
+import { logger } from '../services/logger.js';
+
+logger.info('Сообщение', 'ContextName');
+logger.warn('Предупреждение', 'ContextName');
+logger.error('Ошибка', 'ContextName');
+logger.success('Успех', 'ContextName');
+```
+
+## 🐛 Режимы отладки
+
+Logger активируется только при наличии одного из триггеров (по приоритету):
+
+### Уровень 1: ENV-переменные (наивысший приоритет)
+
+```javascript
+// Перед подключением modia/index.js
+window.MODIA_LOG_ENABLED = false;     // Полная блокировка всех логов
+window.MODIA_LOG_LEVEL = 'error';     // Только ошибки (info/warn игнорируются)
+```
+
+| Значение `MODIA_LOG_LEVEL` | Какие логи проходят |
+|---------------------------|---------------------|
+| `'info'` | info, warn, error, success |
+| `'warn'` | warn, error |
+| `'error'` | error только |
+| `undefined` | Все логи (по умолчанию) |
+
+### Уровень 2: GET-параметры
+
+| Триггер | Пример | Описание |
+|---------|--------|----------|
+| GET-параметр | `?modia-log` | Логирование в консоль |
+| GET-параметр | `?modia-debug` | Отладочный режим |
+| GET-параметр | `?modia-diag` | Диагностика (v1.3+) |
+| GET-параметр | `?modia-panel` | UI панель (v1.3+) |
+
+### Уровень 3: Data-атрибуты
+
+| Триггер | Пример | Описание |
+|---------|--------|----------|
+| Data-атрибут | `<div data-modia-log>` | Логирование в консоль |
+| Data-атрибут | `<div data-modia-debug>` | Отладочный режим |
+
+**Важно:** GET-параметры работают без значения (`?modia-log`), значение не требуется.
+
+## 📋 Примеры использования
+
+### Базовое логирование
+
+```javascript
+Modia.log('Обычное сообщение', 'info', 'MyComponent');
+Modia.info('Информация', 'MyComponent');
+Modia.warn('Предупреждение', 'MyComponent');
+Modia.error('Ошибка', 'MyComponent');
+Modia.success('Успех', 'MyComponent');
+```
+
+### Вывод в консоли
+
+При активном режиме отладки:
+```
+[12:34:56] [Modia] MyComponent Информационное сообщение
+[12:34:57] [Modia] MyComponent ⚠️ Предупреждение
+[12:34:58] [Modia] MyComponent ❌ Ошибка
+[12:34:59] [Modia] MyComponent ✅ Успех
+```
+
+Без активного режима — консоль молчит.
+
+### Для разработчиков компонентов
+
+```javascript
+import { logger } from '../services/logger.js';
+
+class MyComponent {
+  constructor(element) {
+    logger.info('Компонент создан', 'MyComponent');
+  }
+  
+  destroy() {
+    logger.info('Компонент уничтожен', 'MyComponent');
+  }
+}
+```
+
+## 📊 Уровни логирования
+
+| Уровень | Метод | Console метод | Описание |
+|---------|-------|---------------|----------|
+| info | `logger.info()` | `console.log()` | Информационные сообщения |
+| warn | `logger.warn()` | `console.warn()` | Предупреждения |
+| error | `logger.error()` | `console.error()` | Ошибки |
+| success | `logger.success()` | `console.log()` | Успешные операции |
+| log | `logger.log()` | `console.log()` | Обычные сообщения (по умолчанию) |
+
+## 🚫 Ограничения
+
+| Ограничение | Описание |
+|-------------|----------|
+| Нет истории логов | Логи не сохраняются (v1.3+) |
+| Нет UI панели | Только консоль (v1.3+) |
+| Нет remote logging | Отправка на сервер не поддерживается (v1.4+) |
+
+## 📚 Связанная документация
+
+| Файл | Описание |
+|------|----------|
+| [index.md](./index.md) | Index — точка входа фреймворка |
+| [core.md](./core.md) | Core — базовые классы |
+
+---
+
+*Последнее обновление: 2026-02-19*  
+*Статус: ✅ Реализовано (v1.2)*

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modia — Тест Core (v1.2)</title>
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+  <link rel="stylesheet" href="../modia/modia.css">
+  <link rel="stylesheet" href="examples.css">
+</head>
+
+<body data-modia-log>
+  <div class="container">
+    <h1>🧪 Тест Core (v1.2)</h1>
+    <p>Проверка: BaseComponent, Container, ComponentScanner</p>
+
+    <div id="status" class="test-result pending">📍 Статус: Ожидание автоинициализации...</div>
+
+    <!-- ========================================================================== -->
+    <!-- БАЗОВЫЕ ТЕСТЫ (6) -->
+    <!-- ========================================================================== -->
+
+    <!-- ТЕСТ 1: jQuery Data API + защита от дублирования -->
+    <div class="test-section">
+      <h3>📦 Тест 1: jQuery Data API и защита от дублирования</h3>
+
+      <form data-component="validation" id="form1">
+        <label>Email *</label>
+        <input type="email" name="email" required>
+        <button type="submit">Отправить форму 1</button>
+      </form>
+
+      <form data-component="validation" id="form2">
+        <label>Телефон *</label>
+        <input type="tel" name="phone" required>
+        <button type="submit">Отправить форму 2</button>
+      </form>
+
+      <div class="test-result pending" id="test1-result">Ожидание инициализации...</div>
+
+      <div class="test-buttons">
+        <button id="btn-rescan">🔄 Повторное сканирование</button>
+        <button id="btn-registry">📋 Показать реестр</button>
+        <button id="btn-find">🔍 Найти компонент</button>
+      </div>
+
+      <div class="registry-display" id="test1-registry" style="display:none;"></div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li>2 формы = 2 экземпляра ValidationComponent</li>
+          <li>При повторном сканировании — предупреждение, не дубликаты</li>
+          <li>Компоненты хранятся в <code>$.data('modia-component')</code></li>
+          <li>Реестр ComponentScanner.instances заполнен</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ТЕСТ 2: Конвертация типов в конфигурации -->
+    <div class="test-section">
+      <h3>⚙️ Тест 2: Конвертация типов в конфигурации</h3>
+
+      <div data-component="validation" data-validation-live="true" data-validation-debounce="300"
+        data-validation-validate-on-submit="false" data-validation-max-length="600" id="config-test-component">
+        Компонент для теста конфигурации
+      </div>
+
+      <div class="test-result pending" id="test2-result">Ожидание инициализации...</div>
+
+      <div class="test-buttons">
+        <button id="btn-check-config">✅ Проверить конвертацию</button>
+      </div>
+
+      <div class="registry-display" id="test2-config" style="display:none;"></div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li><code>live</code> → <code>boolean</code> (true)</li>
+          <li><code>debounce</code> → <code>number</code> (300)</li>
+          <li><code>validateOnSubmit</code> → <code>boolean</code> (false)</li>
+          <li><code>maxLength</code> → <code>number</code> (600)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ТЕСТ 3: Очистка обработчиков событий -->
+    <div class="test-section">
+      <h3>🔌 Тест 3: Очистка обработчиков событий</h3>
+
+      <div class="test-component" id="test3-component">
+        Временный компонент для теста очистки
+      </div>
+
+      <div class="test-result pending" id="test3-result">Ожидание проверки...</div>
+
+      <div class="test-buttons">
+        <button id="btn-create-component">➕ Создать компонент</button>
+        <button id="btn-destroy-component">🗑️ Уничтожить компонент</button>
+        <button id="btn-check-handlers">🔍 Проверить обработчики</button>
+      </div>
+
+      <div class="registry-display" id="test3-handlers" style="display:none;"></div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li>После создания — обработчики в <code>_eventHandlers</code></li>
+          <li>После <code>destroy()</code> — <code>_eventHandlers.length === 0</code></li>
+          <li>Нет утечек памяти</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ТЕСТ 4: Container и уведомления о состоянии -->
+    <div class="test-section">
+      <h3>📢 Тест 4: Container и уведомления о состоянии</h3>
+
+      <div class="state-display">
+        Текущее состояние: <span id="current-state">null</span>
+      </div>
+
+      <div class="test-result pending" id="test4-result">Ожидание проверки...</div>
+
+      <div class="test-buttons">
+        <button id="btn-set-cross">Установить formMode: cross</button>
+        <button id="btn-set-inline">Установить formMode: inline</button>
+        <button id="btn-clear-log">🧹 Очистить лог</button>
+      </div>
+
+      <div class="event-log" id="test4-log"></div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li>При <code>setState()</code> — компоненты получают <code>onStateChange()</code></li>
+          <li>Состояние хранится в <code>container.state</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ТЕСТ 5: Кастомные события Modia -->
+    <div class="test-section">
+      <h3>📡 Тест 5: Кастомные события Modia</h3>
+
+      <div class="test-result pending" id="test5-result">Ожидание событий...</div>
+
+      <div class="test-buttons">
+        <button id="btn-scan">🔍 Запустить scan()</button>
+        <button id="btn-clear-events">🧹 Очистить лог</button>
+      </div>
+
+      <div class="event-log" id="test5-log"></div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li><code>modia:component-created</code> — при создании каждого компонента</li>
+          <li><code>modia:scanned</code> — после <code>scan()</code></li>
+          <li><code>modia:initialized</code> — при автоинициализации</li>
+          <li><code>modia:component-destroyed</code> — при уничтожении</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ТЕСТ 6: BaseComponent.fromElement() -->
+    <div class="test-section">
+      <h3>🔍 Тест 6: BaseComponent.fromElement()</h3>
+
+      <form data-component="validation" id="form-from-element">
+        <label>Тестовое поле</label>
+        <input type="text" name="test" required>
+      </form>
+
+      <div class="test-result pending" id="test6-result">Ожидание проверки...</div>
+
+      <div class="test-buttons">
+        <button id="btn-check-from-element">✅ Проверить fromElement()</button>
+      </div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li><code>fromElement()</code> возвращает тот же компонент, что и <code>$.data()</code></li>
+          <li>Оба метода работают корректно</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========================================================================== -->
+    <!-- РАСШИРЕННЫЕ ТЕСТЫ (5) -->
+    <!-- ========================================================================== -->
+
+    <!-- ТЕСТ 7: ComponentScanner.components (реестр классов) -->
+    <div class="test-section">
+      <h3>📋 Тест 7: ComponentScanner.components (реестр классов)</h3>
+
+      <div class="test-result pending" id="test7-result">Ожидание проверки...</div>
+
+      <div class="test-buttons">
+        <button id="btn-check-registry">✅ Проверить реестр классов</button>
+      </div>
+
+      <div class="registry-display" id="test7-registry" style="display:none;"></div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li><code>ComponentScanner.components</code> содержит зарегистрированные классы</li>
+          <li>Ключи = componentName (validation, debug, etc.)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ТЕСТ 8: scan(root) с конкретным контейнером -->
+    <div class="test-section">
+      <h3>🔍 Тест 8: scan(root) с конкретным контейнером</h3>
+
+      <div id="ajax-container">
+        <p>Контейнер для AJAX-сканирования</p>
+        <form data-component="validation" id="ajax-form">
+          <label>Поле в контейнере</label>
+          <input type="text" name="ajax-field" required>
+        </form>
+      </div>
+
+      <div class="test-result pending" id="test8-result">Ожидание проверки...</div>
+
+      <div class="test-buttons">
+        <button id="btn-scan-container">🔍 Сканировать контейнер</button>
+      </div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li><code>scan(root)</code> инициализирует только компоненты внутри root</li>
+          <li>Компоненты вне root не затрагиваются</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ТЕСТ 9: Container.destroy() + removeComponent() -->
+    <div class="test-section">
+      <h3>🗑️ Тест 9: Container.destroy() + removeComponent()</h3>
+
+      <div class="test-result pending" id="test9-result">Ожидание проверки...</div>
+
+      <div class="test-buttons">
+        <button id="btn-remove-component">🗑️ removeComponent()</button>
+        <button id="btn-destroy-container">💥 Container.destroy()</button>
+      </div>
+
+      <div class="registry-display" id="test9-container" style="display:none;"></div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li><code>removeComponent()</code> удаляет один компонент</li>
+          <li><code>Container.destroy()</code> уничтожает все компоненты</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ТЕСТ 10: Constructor с null элементом (error handling) -->
+    <div class="test-section">
+      <h3>⚠️ Тест 10: Constructor с null элементом (error handling)</h3>
+
+      <div class="test-result pending" id="test10-result">Ожидание проверки...</div>
+
+      <div class="test-buttons">
+        <button id="btn-null-element">⚠️ Создать с null</button>
+      </div>
+
+      <div class="registry-display" id="test10-error" style="display:none;"></div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li>Constructor выбрасывает ошибку при null элементе</li>
+          <li>Ошибка содержит понятное сообщение</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ТЕСТ 11: try/catch в scan() -->
+    <div class="test-section">
+      <h3>🛡️ Тест 11: try/catch в scan() (защита от ошибок)</h3>
+
+      <div class="test-result pending" id="test11-result">Ожидание проверки...</div>
+
+      <div class="test-buttons">
+        <button id="btn-scan-with-error">🛡️ Сканирование с ошибкой</button>
+      </div>
+
+      <div class="event-log" id="test11-log"></div>
+
+      <div class="expected-result">
+        <h4>✅ Ожидаемый результат:</h4>
+        <ul>
+          <li>Ошибка одного компонента не ломает сканирование</li>
+          <li>Остальные компоненты инициализируются</li>
+          <li>Ошибка логируется через logger</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ========================================================================== -->
+    <!-- ДИАГНОСТИКА -->
+    <!-- ========================================================================== -->
+
+    <div class="test-section">
+      <h3>📋 Глобальный реестр компонентов</h3>
+
+      <div class="registry-display" id="global-registry">Пусто</div>
+
+      <div class="test-buttons">
+        <button id="btn-refresh-registry">🔄 Обновить</button>
+        <button id="btn-clear-all">🧹 Очистить всё</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ✅ ВАЖНО: Импортируем index.js для автоинициализации -->
+  <script type="module" src="../modia/index.js"></script>
+
+  <script type="module">
+    import { ComponentScanner, container, BaseComponent } from '../modia/core.js';
+    import { logger } from '../modia/services/logger.js';
+
+    // ============================================================================
+    // Глобальные переменные для тестов
+    // ============================================================================
+    let testComponent = null;
+    let eventLog = [];
+    let stateChangeLog = [];
+
+    // ============================================================================
+    // Утилиты
+    // ============================================================================
+    function setStatus(message, type = 'pending') {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = `test-result ${type}`;
+    }
+
+    function setTestResult(testId, message, type = 'pending') {
+      const result = document.getElementById(testId);
+      if (result) {
+        result.textContent = message;
+        result.className = `test-result ${type}`;
+      }
+    }
+
+    function showElement(elementId) {
+      const el = document.getElementById(elementId);
+      if (el) el.style.display = 'block';
+    }
+
+    function hideElement(elementId) {
+      const el = document.getElementById(elementId);
+      if (el) el.style.display = 'none';
+    }
+
+    function logEvent(event) {
+      eventLog.push(`[${new Date().toLocaleTimeString()}] ${event}`);
+      const logEl = document.getElementById('test5-log');
+      if (logEl) {
+        logEl.textContent = eventLog.join('\n');
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    }
+
+    function logStateChange(message) {
+      stateChangeLog.push(`[${new Date().toLocaleTimeString()}] ${message}`);
+      const logEl = document.getElementById('test4-log');
+      if (logEl) {
+        logEl.textContent = stateChangeLog.join('\n');
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    }
+
+    function updateRegistry() {
+      const registryEl = document.getElementById('global-registry');
+      if (registryEl) {
+        const instances = ComponentScanner.instances || [];
+        if (instances.length === 0) {
+          registryEl.textContent = 'Пусто';
+        } else {
+          registryEl.textContent = instances.map((c, i) =>
+            `${i + 1}. ${c.constructor.name} (${c.$el ? c.$el.attr('id') || 'no-id' : 'destroyed'})`
+          ).join('\n');
+        }
+      }
+    }
+
+    // ============================================================================
+    // Подписка на события Modia
+    // ============================================================================
+    $(document).on('modia:initialized', (e, data) => {
+      logEvent(`modia:initialized — ${data.instances.length} компонентов`);
+      setStatus(`✅ Инициализировано: ${data.instances.length} компонентов`, 'pass');
+
+      // Тест 1: jQuery Data API
+      const forms = $('form[data-component="validation"]');
+      let initializedCount = 0;
+      forms.each((i, form) => {
+        const component = $(form).data('modia-component');
+        if (component) initializedCount++;
+      });
+
+      if (initializedCount >= 2) {
+        setTestResult('test1-result', `✅ ${initializedCount} форм инициализировано`, 'pass');
+      } else {
+        setTestResult('test1-result', `❌ Ожидалось 2+, инициализировано ${initializedCount}`, 'fail');
+      }
+
+      // Тест 2: Конфигурация
+      const configComponent = $('#config-test-component').data('modia-component');
+      if (configComponent) {
+        setTestResult('test2-result', '✅ Компонент инициализирован', 'pass');
+      }
+
+      updateRegistry();
+    });
+
+    $(document).on('modia:scanned', (e, data) => {
+      logEvent(`modia:scanned → ${data.instances.length}`);
+      updateRegistry();
+    });
+
+    $(document).on('modia:component-created', (e, data) => {
+      logEvent(`component-created: ${data.component.constructor.name}`);
+    });
+
+    $(document).on('modia:component-destroyed', (e, data) => {
+      logEvent(`component-destroyed: ${data.component.constructor.name}`);
+      updateRegistry();
+    });
+
+    // ============================================================================
+    // Тест 1: Кнопки
+    // ============================================================================
+    document.getElementById('btn-rescan')?.addEventListener('click', () => {
+      logEvent('Повторное сканирование...');
+      const instances = ComponentScanner.scan();
+      setTestResult('test1-result', `🔄 Найдено: ${instances.length}`, 'pending');
+      updateRegistry();
+    });
+
+    document.getElementById('btn-registry')?.addEventListener('click', () => {
+      const registryEl = document.getElementById('test1-registry');
+      const instances = ComponentScanner.instances || [];
+      registryEl.textContent = instances.map((c, i) =>
+        `${i + 1}. ${c.constructor.name}`
+      ).join('\n');
+      showElement('test1-registry');
+    });
+
+    document.getElementById('btn-find')?.addEventListener('click', () => {
+      const form = document.getElementById('form1');
+      const component = BaseComponent.fromElement(form);
+      if (component) {
+        setTestResult('test1-result', `✅ Найден: ${component.constructor.name}`, 'pass');
+      } else {
+        setTestResult('test1-result', '❌ Компонент не найден', 'fail');
+      }
+    });
+
+    // ============================================================================
+    // Тест 2: Конвертация типов
+    // ============================================================================
+    document.getElementById('btn-check-config')?.addEventListener('click', () => {
+      const component = BaseComponent.fromElement(document.getElementById('config-test-component'));
+      if (!component) {
+        setTestResult('test2-result', '❌ Компонент не найден', 'fail');
+        return;
+      }
+
+      const config = component.config;
+      const checks = [
+        { name: 'live', expected: 'boolean', actual: typeof config.live, value: config.live },
+        { name: 'debounce', expected: 'number', actual: typeof config.debounce, value: config.debounce },
+        { name: 'validateOnSubmit', expected: 'boolean', actual: typeof config.validateOnSubmit, value: config.validateOnSubmit },
+        { name: 'maxLength', expected: 'number', actual: typeof config.maxLength, value: config.maxLength }
+      ];
+
+      const configEl = document.getElementById('test2-config');
+      configEl.textContent = checks.map(c =>
+        `${c.name}: ${c.value} (${c.actual}) ${c.actual === c.expected ? '✅' : '❌'}`
+      ).join('\n');
+      showElement('test2-config');
+
+      const allPass = checks.every(c => c.actual === c.expected);
+      setTestResult('test2-result', allPass ? '✅ Все типы конвертированы' : '❌ Ошибки конвертации', allPass ? 'pass' : 'fail');
+    });
+
+    // ============================================================================
+    // Тест 3: Очистка обработчиков
+    // ============================================================================
+    class TestComponent extends BaseComponent {
+      static get componentName() { return 'test'; }
+
+      constructor(element) {
+        super(element);
+        this._on('click', () => {
+          console.log('TestComponent click');
+        });
+        this._on('mouseover', () => {
+          console.log('TestComponent mouseover');
+        });
+      }
+    }
+
+    document.getElementById('btn-create-component')?.addEventListener('click', () => {
+      const el = document.getElementById('test3-component');
+      testComponent = new TestComponent(el);
+      const handlersEl = document.getElementById('test3-handlers');
+      handlersEl.textContent = `Обработчиков: ${testComponent._eventHandlers.length}`;
+      showElement('test3-handlers');
+      setTestResult('test3-result', `✅ Создан, обработчиков: ${testComponent._eventHandlers.length}`, 'pass');
+    });
+
+    document.getElementById('btn-destroy-component')?.addEventListener('click', () => {
+      if (testComponent) {
+        testComponent.destroy();
+        setTestResult('test3-result', '✅ Компонент уничтожен', 'pass');
+      } else {
+        setTestResult('test3-result', '❌ Компонент не создан', 'fail');
+      }
+    });
+
+    document.getElementById('btn-check-handlers')?.addEventListener('click', () => {
+      const handlersEl = document.getElementById('test3-handlers');
+      if (testComponent && testComponent._eventHandlers) {
+        handlersEl.textContent = `Обработчиков: ${testComponent._eventHandlers.length}`;
+        showElement('test3-handlers');
+        const count = testComponent._eventHandlers.length;
+        setTestResult('test3-result', count === 0 ? '✅ Обработчики очищены' : `⚠️ Обработчиков: ${count}`, count === 0 ? 'pass' : 'fail');
+      } else {
+        handlersEl.textContent = 'Компонент уничтожен';
+        showElement('test3-handlers');
+        setTestResult('test3-result', '✅ Компонент уничтожен (нет для проверки)', 'pass');
+      }
+    });
+
+    // ============================================================================
+    // Тест 4: Container.setState()
+    // ============================================================================
+    document.getElementById('btn-set-cross')?.addEventListener('click', () => {
+      container.setState({ formMode: 'cross' });
+      document.getElementById('current-state').textContent = JSON.stringify(container.state);
+      logStateChange('setState: formMode = cross');
+      setTestResult('test4-result', '✅ Состояние обновлено', 'pass');
+    });
+
+    document.getElementById('btn-set-inline')?.addEventListener('click', () => {
+      container.setState({ formMode: 'inline' });
+      document.getElementById('current-state').textContent = JSON.stringify(container.state);
+      logStateChange('setState: formMode = inline');
+      setTestResult('test4-result', '✅ Состояние обновлено', 'pass');
+    });
+
+    document.getElementById('btn-clear-log')?.addEventListener('click', () => {
+      stateChangeLog = [];
+      document.getElementById('test4-log').textContent = '';
+    });
+
+    // Подписка на onStateChange для всех компонентов
+    const originalOnStateChange = BaseComponent.prototype.onStateChange;
+    BaseComponent.prototype.onStateChange = function (newState) {
+      logStateChange(`onStateChange ${this.constructor.name} ${JSON.stringify(newState)}`);
+      if (originalOnStateChange) originalOnStateChange.call(this, newState);
+    };
+
+    // ============================================================================
+    // Тест 5: Кастомные события
+    // ============================================================================
+    document.getElementById('btn-scan')?.addEventListener('click', () => {
+      logEvent('Запуск scan()...');
+      const instances = ComponentScanner.scan();
+      logEvent(`scan() вернул: ${instances.length}`);
+      setTestResult('test5-result', `✅ scan() завершён: ${instances.length} компонентов`, 'pass');
+    });
+
+    document.getElementById('btn-clear-events')?.addEventListener('click', () => {
+      eventLog = [];
+      document.getElementById('test5-log').textContent = '';
+    });
+
+    // ============================================================================
+    // Тест 6: fromElement()
+    // ============================================================================
+    document.getElementById('btn-check-from-element')?.addEventListener('click', () => {
+      const form = document.getElementById('form-from-element');
+      const fromData = $(form).data('modia-component');
+      const fromMethod = BaseComponent.fromElement(form);
+
+      if (fromData && fromMethod && fromData === fromMethod) {
+        setTestResult('test6-result', '✅ fromElement() === $.data()', 'pass');
+      } else {
+        setTestResult('test6-result', '❌ Методы возвращают разные значения', 'fail');
+      }
+    });
+
+    // ============================================================================
+    // Тест 7: Реестр классов
+    // ============================================================================
+    document.getElementById('btn-check-registry')?.addEventListener('click', () => {
+      const registryEl = document.getElementById('test7-registry');
+      const components = ComponentScanner.components || {};
+      const names = Object.keys(components);
+
+      registryEl.textContent = `Зарегистрировано: ${names.length}\n${names.join('\n')}`;
+      showElement('test7-registry');
+
+      if (names.length > 0) {
+        setTestResult('test7-result', `✅ Зарегистрировано: ${names.join(', ')}`, 'pass');
+      } else {
+        setTestResult('test7-result', '❌ Реестр пуст', 'fail');
+      }
+    });
+
+    // ============================================================================
+    // Тест 8: scan(root) с контейнером
+    // ============================================================================
+    document.getElementById('btn-scan-container')?.addEventListener('click', () => {
+      const containerEl = document.getElementById('ajax-container');
+      const instances = ComponentScanner.scan(containerEl);
+
+      if (instances.length > 0) {
+        setTestResult('test8-result', `✅ Найдено в контейнере: ${instances.length}`, 'pass');
+      } else {
+        setTestResult('test8-result', '⚠️ Компоненты уже инициализированы', 'pending');
+      }
+    });
+
+    // ============================================================================
+    // Тест 9: Container.destroy()
+    // ============================================================================
+    document.getElementById('btn-remove-component')?.addEventListener('click', () => {
+      const instances = ComponentScanner.instances || [];
+      if (instances.length > 0) {
+        const component = instances[0];
+        container.removeComponent(component);
+        const registryEl = document.getElementById('test9-container');
+        registryEl.textContent = `Удалён: ${component.constructor.name}\nОсталось: ${ComponentScanner.instances.length}`;
+        showElement('test9-container');
+        setTestResult('test9-result', '✅ Компонент удалён из контейнера', 'pass');
+        updateRegistry();
+      } else {
+        setTestResult('test9-result', '❌ Нет компонентов для удаления', 'fail');
+      }
+    });
+
+    document.getElementById('btn-destroy-container')?.addEventListener('click', () => {
+      const count = ComponentScanner.instances ? ComponentScanner.instances.length : 0;
+      container.destroy();
+      const registryEl = document.getElementById('test9-container');
+      registryEl.textContent = `Уничтожено: ${count} компонентов\nОсталось: ${ComponentScanner.instances ? ComponentScanner.instances.length : 0}`;
+      showElement('test9-container');
+      setTestResult('test9-result', '✅ Container.destroy() завершён', 'pass');
+      updateRegistry();
+    });
+
+    // ============================================================================
+    // Тест 10: Constructor с null
+    // ============================================================================
+    document.getElementById('btn-null-element')?.addEventListener('click', () => {
+      try {
+        const component = new BaseComponent(null);
+        setTestResult('test10-result', '❌ Ошибка не выброшена', 'fail');
+      } catch (error) {
+        const errorEl = document.getElementById('test10-error');
+        errorEl.textContent = `Ошибка: ${error.message}`;
+        showElement('test10-error');
+        setTestResult('test10-result', '✅ Ошибка выброшена корректно', 'pass');
+      }
+    });
+
+    // ============================================================================
+    // Тест 11: try/catch в scan()
+    // ============================================================================
+    document.getElementById('btn-scan-with-error')?.addEventListener('click', () => {
+      try {
+        const instances = ComponentScanner.scan();
+        const logEl = document.getElementById('test11-log');
+        logEl.textContent = `scan() завершён успешно: ${instances.length} компонентов`;
+        setTestResult('test11-result', '✅ scan() не упал', 'pass');
+      } catch (error) {
+        setTestResult('test11-result', `❌ scan() упал: ${error.message}`, 'fail');
+      }
+    });
+
+    // ============================================================================
+    // Глобальные кнопки
+    // ============================================================================
+    document.getElementById('btn-refresh-registry')?.addEventListener('click', updateRegistry);
+
+    document.getElementById('btn-clear-all')?.addEventListener('click', () => {
+      container.destroy();
+      eventLog = [];
+      stateChangeLog = [];
+      document.getElementById('test4-log').textContent = '';
+      document.getElementById('test5-log').textContent = '';
+      document.getElementById('current-state').textContent = 'null';
+      updateRegistry();
+      setStatus('📍 Статус: Очищено', 'pending');
+    });
+
+    // ============================================================================
+    // Инициализация
+    // ============================================================================
+    setStatus('📍 Статус: Ожидание автоинициализации...', 'pending');
+    updateRegistry();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,229 @@
+# Core API — Справочник
+
+**Версия:** 1.2.0  
+**Файл:** `modia/core.js`  
+**Зависимости:** jQuery 3.5.1+ (глобально)
+
+---
+
+## 📦 Экспорт
+
+```javascript
+import { BaseComponent, Container, ComponentScanner, container } from '../modia/core.js';
+```
+
+---
+
+## 🔷 BaseComponent
+
+Базовый класс для всех компонентов Modia.
+
+### Конструктор
+
+```javascript
+class MyComponent extends BaseComponent {
+  static get componentName() {
+    return 'my-component';
+  }
+  
+  constructor(element) {
+    super(element);
+    // this.config автоматически заполнен
+  }
+}
+```
+
+| Параметр | Тип | Обязательный | Описание |
+|----------|-----|--------------|----------|
+| `element` | `HTMLElement` | ✅ Да | DOM-элемент компонента |
+
+### Статические свойства
+
+| Свойство | Тип | Описание |
+|----------|-----|----------|
+| `componentName` | `string` | Имя компонента для префикса data-атрибутов |
+
+### Методы экземпляра
+
+| Метод | Возвращает | Описание |
+|-------|------------|----------|
+| `extractConfig()` | `Object` | Извлекает конфигурацию из data-атрибутов |
+| `_on(event, selectorOrHandler, handler)` | `this` | Регистрирует обработчик события |
+| `_off(event)` | `this` | Удаляет обработчики события |
+| `setContainer(container)` | `void` | Устанавливает контейнер |
+| `onStateChange(newState)` | `void` | Хук изменения состояния |
+| `destroy()` | `void` | Уничтожает компонент |
+
+### Статические методы
+
+| Метод | Возвращает | Описание |
+|-------|------------|----------|
+| `fromElement(element)` | `BaseComponent\|undefined` | Получает компонент из DOM-элемента |
+
+### Конфигурация из data-атрибутов
+
+```html
+<form data-component="validation" 
+      data-validation-live="true" 
+      data-validation-debounce="300">
+```
+
+```javascript
+// В компоненте:
+this.config = {
+  live: true,        // boolean (конвертация из "true")
+  debounce: 300      // number (конвертация из "300")
+};
+```
+
+| Тип значения | Конвертация |
+|--------------|-------------|
+| `"true"` | `boolean` → `true` |
+| `"false"` | `boolean` → `false` |
+| `"-?\d+"` | `number` → `parseInt()` |
+| Остальное | `string` |
+
+### Управление событиями
+
+```javascript
+// Регистрация с авто-привязкой this
+this._on('click', this.handleClick);
+this._on('submit', 'button', this.handleSubmit);
+
+// Удаление всех обработчиков
+this._off();
+```
+
+### Жизненный цикл
+
+```javascript
+class MyComponent extends BaseComponent {
+  constructor(element) {
+    super(element);
+    // 1. Создание экземпляра
+    // 2. this.$el.data('modia-component', this)
+    // 3. ComponentScanner.registerInstance(this)
+  }
+  
+  destroy() {
+    // 1. this.$el.off('.modia')
+    // 2. this.$el.removeData('modia-component')
+    // 3. ComponentScanner.unregisterInstance(this)
+    super.destroy();
+  }
+}
+```
+
+---
+
+## 🔷 Container
+
+Singleton для управления глобальным состоянием.
+
+### Экземпляр
+
+```javascript
+import { container } from '../modia/core.js';
+```
+
+### Методы
+
+| Метод | Параметры | Возвращает | Описание |
+|-------|-----------|------------|----------|
+| `setState(newState)` | `Object` | `void` | Обновляет состояние, уведомляет компоненты |
+| `addComponent(component)` | `BaseComponent` | `void` | Добавляет компонент в контейнер |
+| `removeComponent(component)` | `BaseComponent` | `void` | Удаляет компонент из контейнера |
+| `destroy()` | — | `void` | Уничтожает все компоненты |
+
+### Пример
+
+```javascript
+// Обновление состояния
+container.setState({ formMode: 'cross' });
+
+// Компоненты получат onStateChange(newState)
+```
+
+---
+
+## 🔷 ComponentScanner
+
+Статический класс для обнаружения и создания компонентов.
+
+### Свойства
+
+| Свойство | Тип | Описание |
+|----------|-----|----------|
+| `components` | `Object` | Реестр зарегистрированных классов |
+| `instances` | `Array` | Глобальный реестр экземпляров (отладка) |
+
+### Методы
+
+| Метод | Параметры | Возвращает | Описание |
+|-------|-----------|------------|----------|
+| `register(ComponentClass)` | `Class` | `void` | Регистрирует класс компонента |
+| `scan(root)` | `HTMLElement\|Document` | `Array` | Сканирует DOM на наличие компонентов |
+| `registerInstance(instance)` | `BaseComponent` | `void` | Добавляет экземпляр в реестр |
+| `unregisterInstance(instance)` | `BaseComponent` | `void` | Удаляет экземпляр из реестра |
+
+### Пример
+
+```javascript
+// Регистрация компонента
+ComponentScanner.register(MyComponent);
+
+// Сканирование DOM
+const instances = ComponentScanner.scan();
+
+// Сканирование контейнера (после AJAX)
+const instances = ComponentScanner.scan($('#modal')[0]);
+```
+
+---
+
+## 🔌 Кастомные события jQuery
+
+| Событие | Когда | Данные |
+|---------|-------|--------|
+| `modia:initialized` | После автоинициализации | `{ instances: [...] }` |
+| `modia:scanned` | После `scan()` | `{ instances: [...], root: ... }` |
+| `modia:component-created` | После создания компонента | `{ component: ... }` |
+| `modia:component-destroyed` | После уничтожения компонента | `{ component: ... }` |
+
+### Подписка
+
+```javascript
+$(document).on('modia:initialized', (e, data) => {
+  console.log('Инициализировано:', data.instances.length);
+});
+
+$(document).on('modia:component-created', (e, data) => {
+  console.log('Создан:', data.component.constructor.name);
+});
+```
+
+---
+
+## 📚 Связанная документация
+
+| Файл | Описание |
+|------|----------|
+| [index.md](./index.md) | Index — точка входа фреймворка |
+| [logger.md](./logger.md) | Logger — сервис логирования |
+| [ARCHITECTURE.md](../ARCHITECTURE.md) | Архитектурные принципы |
+
+---
+
+## ⚠️ Ограничения
+
+| Ограничение | План |
+|-------------|------|
+| Нет EventBus | ⏳ v1.3+ |
+| Нет LocalContainer | ⏳ v1.3+ |
+| Нет рекурсивного сканирования | ⏳ v1.3+ |
+
+---
+
+**Последнее обновление:** 2026-02-19  
+**Статус:** ✅ Актуально (v1.2)
+

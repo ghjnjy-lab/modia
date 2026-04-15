@@ -1,0 +1,29 @@
+# 🧪 Примеры и тесты Modia
+
+## Структура
+
+| Каталог | Назначение |
+|---------|------------|
+| component/ | Тесты компонентов (Validation) |
+| service/ | Тесты сервисов (Logger, Debounce) |
+| configurations/ | Тесты конфигураций |
+| integration/ | Интеграционные тесты |
+
+## Быстрый старт
+
+```bash
+# Открыть тест логгера
+open examples/service/logger/test-01-basic.html
+
+# Открыть с режимом отладки
+open examples/service/logger/test-01-basic.html?modia-log
+```
+
+## Общие стили
+
+Все тесты используют:
+- Bootstrap 4 (CDN)
+- `examples.css` (общие стили)
+- Единый формат имён файлов
+
+Последнее обновление: 2026-02-19
